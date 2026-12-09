@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zucker-Spezial · Klasse 8.5</title>
+<style>
+/* Layout: eine Spalte wie ein Heft. Kapitel als nummerierte Karten, unten feste Navigation fürs Handy. */
+:root{
+  --bg:#fbf4f6; --surface:#ffffff; --ink:#2a1a22; --muted:#6e5a64; --line:#ecd7df;
+  --zucker:#c2416f; --zucker-weich:#fde4ec; --good:#1f8a4c; --bad:#c8362e; --info:#2f5fe0; --warn:#b26a00;
+  --display:"Avenir Next","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,Verdana,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1a1216; --surface:#251a20; --ink:#f6e9ef; --muted:#bfa7b2; --line:#3e2c35;
+    --zucker:#ff7aa6; --zucker-weich:#3a1f2b; --good:#5fd08e; --bad:#ff8a80; --info:#8ea2ff; --warn:#ffb84d; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1a1216; --surface:#251a20; --ink:#f6e9ef; --muted:#bfa7b2; --line:#3e2c35;
+  --zucker:#ff7aa6; --zucker-weich:#3a1f2b; --good:#5fd08e; --bad:#ff8a80; --info:#8ea2ff; --warn:#ffb84d; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;display:flex;flex-direction:column}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--zucker);outline-offset:2px}
+.top{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+.top b{font-family:var(--display);flex:1}
+.xp{font-weight:700;font-variant-numeric:tabular-nums;background:var(--zucker-weich);color:var(--zucker);padding:4px 10px;border-radius:99px;font-size:.9rem}
+main{flex:1;min-height:0;overflow:auto;padding:18px 16px 32px}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.lead{color:var(--muted)}
+.hero{display:flex;flex-direction:column;gap:8px}
+.hero h1{font-size:2rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card h2{font-size:1.25rem}
+.card h3{font-size:1.05rem}
+.card ul,.card ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.box{border-radius:12px;padding:12px 14px;border-left:5px solid var(--c);background:var(--surface);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.box b.t{font-size:.8rem;letter-spacing:.04em;text-transform:uppercase;color:var(--c)}
+.merke{--c:var(--zucker)} .wusst{--c:var(--info)} .vorsicht{--c:var(--warn)}
+.list{display:flex;flex-direction:column;gap:8px;list-style:none;margin:0;padding:0}
+.kap{width:100%;display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.kap .n{font-family:var(--display);font-weight:800;width:38px;height:38px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--zucker-weich);color:var(--zucker)}
+.kap.ok .n{background:var(--good);color:#fff}
+.kap span.t{flex:1;overflow-wrap:anywhere}
+.kap small{display:block;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);border-top:5px solid var(--zucker);background:var(--surface)}
+.tile .e{font-size:1.6rem}
+.tile b{font-family:var(--display)}
+.tile small{color:var(--muted)}
+.meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--zucker)}
+.btn{padding:12px 16px;border-radius:12px;border:0;background:var(--zucker);color:#fff;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+.opt.ok{border-color:var(--good);color:var(--good);border-width:2px}
+.opt.no{border-color:var(--bad);color:var(--bad);border-width:2px}
+.opt[disabled]{cursor:default}
+.fb{border-radius:10px;padding:10px 12px;border-left:5px solid var(--good);background:var(--bg)}
+.fb.no{border-left-color:var(--bad)}
+.q{display:flex;flex-direction:column;gap:10px;padding-top:6px}
+.q + .q{border-top:1px dashed var(--line);padding-top:14px}
+.stand{color:var(--muted);font-variant-numeric:tabular-nums}
+.big{font-family:var(--display);font-size:1.5rem;font-weight:700;overflow-wrap:anywhere}
+.flow{display:grid;gap:6px}
+.step{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:10px;background:var(--bg)}
+.step .e{font-size:1.4rem;line-height:1.2}
+.cubes{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.cubes i{width:14px;height:14px;border-radius:3px;background:var(--surface);border:1.5px solid var(--muted)}
+.cubes.z i{border-color:var(--zucker);background:var(--zucker-weich)}
+.bar3{display:grid;gap:10px}
+.mol{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:6px 0}
+.hex{width:62px;height:54px;display:grid;place-items:center;font-weight:700;font-size:.8rem;color:#fff;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.hex.g{background:var(--info)} .hex.f{background:var(--zucker)}
+.link{width:16px;height:4px;background:var(--muted);border-radius:2px}
+.nav{display:flex;gap:8px;justify-content:space-between}
+.foot{display:flex;border-top:1px solid var(--line);background:var(--surface)}
+.foot a{flex:1;text-align:center;padding:8px 4px 10px;color:var(--muted);text-decoration:none;font-size:.75rem;font-weight:700}
+.foot a span{display:block;font-size:1.3rem}
+.foot a[aria-current="page"]{color:var(--zucker)}
+.pro{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pro div{background:var(--bg);border-radius:10px;padding:10px}
+@media (max-width:420px){.pro{grid-template-columns:1fr}}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:99px;font-weight:700;z-index:5}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top"><span aria-hidden="true">🍬</span><b>Zucker-Spezial</b><span class="xp" id="xp"></span></header>
+<main id="main" tabindex="-1"></main>
+<nav class="foot" aria-label="Navigation">
+  <a href="#/" data-n="start"><span aria-hidden="true">🏠</span>Start</a>
+  <a href="#/k/1" data-n="k"><span aria-hidden="true">📖</span>Lernen</a>
+  <a href="#/quiz" data-n="quiz"><span aria-hidden="true">❓</span>Quiz</a>
+  <a href="#/spiele" data-n="spiele"><span aria-hidden="true">🕵️</span>Spiele</a>
+</nav>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- Speicher: nur auf diesem Gerät ---------- */
+var KEY="zucker-spezial-v1", S={xp:0,read:{},checks:{},best:0,det:0,myth:0};
+try{var o=JSON.parse(localStorage.getItem(KEY)||"null");if(o)for(var k in S)if(o[k]!=null)S[k]=o[k];}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function addXp(n,why){S.xp+=n;save();xpLabel();toast("+"+n+" XP"+(why?" · "+why:""));}
+function xpLabel(){document.getElementById("xp").textContent=S.xp+" XP";}
+var tT;function toast(t){var el=document.getElementById("toast");el.textContent=t;el.hidden=false;clearTimeout(tT);tT=setTimeout(function(){el.hidden=true;},1600);}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function cubes(n,z){var h='<div class="cubes'+(z?' z':'')+'" aria-hidden="true">';for(var i=0;i<n;i++)h+='<i></i>';return h+'</div>';}
+function box(kind,title,html){return '<div class="box '+kind+'"><b class="t">'+title+'</b>'+html+'</div>';}
+
+/* ---------- Kapitel ---------- */
+/* Inhalte nach zwei Videos zum Thema Zucker, in eigenen Worten für Klasse 8 aufbereitet. */
+var K=[
+{t:"Was ist eigentlich Zucker?",kurz:"Bausteine, Haushaltszucker, freier Zucker",
+ html:function(){return ''+
+ '<p>„Zucker“ ist ein Sammelname für süß schmeckende Stoffe. Chemisch gibt es drei Gruppen:</p>'+
+ '<ul><li><b>Einfachzucker</b>: ein einzelner Baustein, zum Beispiel <b>Glucose</b> (Traubenzucker) und <b>Fructose</b> (Fruchtzucker).</li>'+
+ '<li><b>Zweifachzucker</b>: zwei Bausteine. Unser <b>Haushaltszucker</b> heißt in der Fachsprache <b>Saccharose</b>.</li>'+
+ '<li><b>Vielfachzucker</b>: lange Ketten aus vielen Bausteinen, zum Beispiel <b>Stärke</b> in Kartoffeln, Nudeln und Brot.</li></ul>'+
+ '<div class="card" style="background:var(--bg)"><h3>So ist Haushaltszucker gebaut</h3><div class="mol" role="img" aria-label="Ein Glucose-Baustein ist mit einem Fructose-Baustein verbunden"><div class="hex g">Glucose</div><div class="link"></div><div class="hex f">Fructose</div></div><p class="lead">1 Glucose + 1 Fructose = 1 Saccharose</p></div>'+
+ box("merke","Merke",'<p>Fachleute, zum Beispiel die Weltgesundheitsorganisation (WHO), unterscheiden:</p><ul><li><b>natürlich enthaltener Zucker</b> in ganzem Obst, Gemüse und Milch</li><li><b>freier Zucker</b>: zugesetzter Zucker sowie Zucker aus Honig, Sirup, Säften und Konzentraten</li></ul><p>Um den <b>freien Zucker</b> geht es, wenn man von „zu viel Zucker“ spricht.</p>')+
+ '<h3>Apfel oder Apfelsaft?</h3><p>Im ganzen Apfel stecken neben Zucker auch <b>Ballaststoffe</b>, Vitamine und Mineralstoffe. Die Ballaststoffe bremsen, wie schnell der Zucker ins Blut geht. Im Saft fehlen sie größtenteils, der Zucker kommt schneller an. Deshalb zählt Saft zum freien Zucker, der ganze Apfel nicht.</p>'+
+ box("wusst","Wusstest du?",'<p><b>Zuckerrohr</b> ist die Pflanze, von der weltweit die größte Menge geerntet wird: fast 2 Milliarden Tonnen im Jahr. In der Fabrik wird alles andere aus der Pflanze entfernt, bis fast nur noch reine Saccharose übrig bleibt.</p>');},
+ checks:[
+  {q:"Woraus besteht Haushaltszucker (Saccharose)?",a:["Aus Glucose und Fructose","Nur aus Glucose","Aus Stärke","Aus Fructose und Milchzucker"],r:0,x:"Saccharose ist ein Zweifachzucker aus je einem Glucose- und einem Fructose-Baustein."},
+  {q:"Was gehört NICHT zum freien Zucker?",a:["Zucker in einem ganzen Apfel","Honig","Zucker in Orangensaft","Zucker im Ketchup"],r:0,x:"Zucker, der natürlich in ganzem Obst steckt, zählt nicht zum freien Zucker. Saft, Honig und zugesetzter Zucker schon."}]},
+
+{t:"Reise durch den Körper",kurz:"Mund, Darm, Blut und Leber",
+ html:function(){return ''+
+ '<div class="flow">'+
+ '<div class="step"><span class="e" aria-hidden="true">👄</span><p><b>Mund:</b> Zucker löst sich im Speichel. Bakterien im Zahnbelag fressen ihn und bilden dabei <b>Säure</b>. Die Säure greift den Zahnschmelz an, so entsteht <b>Karies</b>. Wie <b>oft</b> man Süßes isst, schadet den Zähnen oft mehr als die Menge.</p></div>'+
+ '<div class="step"><span class="e" aria-hidden="true">🌀</span><p><b>Darm:</b> Ins Blut gelangen nur <b>Einfachzucker</b>. Zweifach- und Vielfachzucker werden vorher zerlegt. Wer bestimmte Zucker nicht zerlegen oder aufnehmen kann, merkt das hier, zum Beispiel bei einer Laktose- oder Fructose-Unverträglichkeit.</p></div>'+
+ '<div class="step"><span class="e" aria-hidden="true">🩸</span><p><b>Blut:</b> Der <b>Blutzucker</b> steigt. Jetzt hilft das Hormon <b>Insulin</b>, den Zucker in die Zellen zu bringen (mehr dazu in Kapitel 3).</p></div>'+
+ '<div class="step"><span class="e" aria-hidden="true">🫀</span><p><b>Leber:</b> Fructose wird vor allem in der Leber verarbeitet. Viel Fructose kann dort die <b>Fettbildung</b> ankurbeln. Auf Dauer kann eine <b>Fettleber</b> entstehen.</p></div>'+
+ '</div>'+
+ box("merke","Merke",'<p>1 Gramm Zucker liefert etwa 4 Kilokalorien Energie. Was der Körper nicht gleich braucht, kann er speichern, unter anderem als <b>Fett</b>. Nährstoffe wie Vitamine liefert reiner Zucker dagegen nicht.</p>')+
+ box("wusst","Wusstest du?",'<p>Die Bakterien im Darm essen mit. Hinweise aus Studien zeigen, dass viel freier Zucker ihre Zusammensetzung verändern kann, eventuell zulasten nützlicher Bakterien. Was genau das bewirkt, wird noch erforscht.</p>');},
+ checks:[
+  {q:"Wie entsteht Karies?",a:["Bakterien bilden aus Zucker Säure, die den Zahnschmelz angreift","Zucker ist selbst eine Säure","Zucker macht die Zähne weich, weil er warm ist","Karies entsteht nur durch Bonbons"],r:0,x:"Die Bakterien im Zahnbelag verarbeiten Zucker und bilden dabei Säure. Die greift den Zahnschmelz an."},
+  {q:"Wo wird Fructose vor allem verarbeitet?",a:["In der Leber","Im Mund","In der Lunge","Im Gehirn"],r:0,x:"Fructose wird hauptsächlich in der Leber verarbeitet. Bei sehr viel Fructose kann dort mehr Fett gebildet werden."}]},
+
+{t:"Insulin: der Paketbote",kurz:"Blutzucker, Insulinresistenz, Diabetes",
+ html:function(){return ''+
+ '<p>Steigt der Blutzucker, schickt die <b>Bauchspeicheldrüse</b> das Hormon <b>Insulin</b> los. Stell dir Insulin wie einen <b>Paketboten</b> vor: Er klingelt an der Zelle, die Zelle öffnet die Tür und nimmt die Glucose an. Danach sinkt der Blutzucker wieder.</p>'+
+ '<div class="flow"><div class="step"><span class="e" aria-hidden="true">🍬</span><p>Zucker gelangt ins Blut, der Blutzucker steigt.</p></div><div class="step"><span class="e" aria-hidden="true">📦</span><p>Insulin bringt die Glucose zu den Zellen.</p></div><div class="step"><span class="e" aria-hidden="true">⚡</span><p>Die Zellen machen daraus Energie, der Blutzucker sinkt.</p></div></div>'+
+ '<h3>Wenn es ständig klingelt</h3><p>Isst jemand über lange Zeit sehr viel Zucker, klingelt der Bote ständig. Die Zellen reagieren irgendwann schwächer, als wäre es ein Klingelstreich. Das nennt man <b>Insulinresistenz</b>. Die Bauchspeicheldrüse muss dann immer mehr Insulin bilden. Über Jahre kann sie dabei erschöpfen, und es kann <b>Diabetes Typ 2</b> entstehen.</p>'+
+ box("vorsicht","Wichtig",'<p>Diabetes hat nicht nur eine Ursache. Auch <b>Vererbung</b> und <b>Hormonstörungen</b> spielen eine Rolle. Viel Zucker erhöht das Risiko, ist aber nicht immer „schuld“. Und: Diabetes Typ 1 ist eine ganz andere Krankheit, die nichts mit Ernährung zu tun hat.</p>');},
+ checks:[
+  {q:"Welches Organ bildet Insulin?",a:["Die Bauchspeicheldrüse","Die Leber","Der Magen","Das Herz"],r:0,x:"Insulin ist ein Hormon aus der Bauchspeicheldrüse."},
+  {q:"Was ist eine Insulinresistenz?",a:["Die Zellen reagieren kaum noch auf Insulin","Der Körper bildet gar kein Insulin mehr","Man ist allergisch gegen Zucker","Das Blut enthält keinen Zucker mehr"],r:0,x:"Bei einer Insulinresistenz reagieren die Zellen schwächer auf das Insulin-Signal, wie bei einem Klingelstreich, den man ignoriert."}]},
+
+{t:"Warum lieben wir Süßes?",kurz:"Evolution, Dopamin, Zucker plus Fett",
+ html:function(){return ''+
+ '<h3>Ein Erbe aus der Steinzeit</h3><p>Für unsere Vorfahren war Süßes meist ein gutes Zeichen: Reife Früchte waren in der Regel ungefährlich und lieferten <b>schnell Energie</b>. Wer Süßes mochte, überlebte eher. Schon <b>Neugeborene</b> zeigen Freude, wenn sie etwas Süßes schmecken, obwohl sie es noch nie probiert haben.</p>'+
+ '<h3>Das Belohnungssystem</h3><p>Essen wir etwas Süßes, schüttet das Gehirn den Botenstoff <b>Dopamin</b> aus. Dopamin sorgt für Motivation und hilft beim Lernen. Das Gehirn merkt sich: „Das war gut, mach das wieder!“ Das ist eigentlich sinnvoll, weil Essen uns am Leben hält. Zucker kann dieses System aber auch auslösen, wenn wir gar keine Energie brauchen.</p>'+
+ '<h3>Die Kombi Zucker plus Fett</h3><p>Viele Knabbersachen und Süßigkeiten bestehen ungefähr zur Hälfte aus Zucker und zu etwa einem Drittel aus Fett, mit wenig Eiweiß. Eiweiß macht satt. Fehlt es, merken wir das Sattsein schlechter, und es fällt schwer aufzuhören.</p>'+
+ box("wusst","Die Pudding-Studie",'<p>Zwei Gruppen aßen zwei Monate lang täglich einen kleinen Pudding zusätzlich. Die eine bekam einen süßen, fettreichen Pudding, die andere einen leichten mit gleich vielen Kalorien. Danach zeigte ein Hirnscanner: Beim Trinken eines sehr süßen Milchshakes reagierte das Belohnungssystem der ersten Gruppe viel stärker. Die Forschenden folgern: Viel Süßes und Fettes kann unsere Vorlieben und die Verschaltung im Gehirn verändern.</p>');},
+ checks:[
+  {q:"Welcher Botenstoff wird beim Essen von Süßem im Belohnungssystem ausgeschüttet?",a:["Dopamin","Insulin","Adrenalin","Fructose"],r:0,x:"Dopamin ist der Botenstoff des Belohnungssystems. Insulin ist ein Hormon für den Blutzucker."},
+  {q:"Warum mögen schon Babys Süßes?",a:["Süß bedeutete für unsere Vorfahren meist ungefährliche, energiereiche Nahrung","Weil Babys schon Werbung gesehen haben","Weil Süßes besonders viel Eiweiß hat","Weil Babys keinen anderen Geschmack wahrnehmen"],r:0,x:"Die Vorliebe ist angeboren: Süß war in der Natur meist ein Zeichen für sichere Nahrung mit schneller Energie."}]},
+
+{t:"Macht Zucker süchtig?",kurz:"Zwei Videos, zwei Sichtweisen",
+ html:function(){return ''+
+ '<p>Hier sind sich die beiden Videos <b>nicht einig</b>. Das ist eine gute Gelegenheit, Forschung kritisch zu lesen.</p>'+
+ '<div class="pro"><div><b>Video 1 sagt:</b><p>Zucker wirkt im Belohnungssystem ähnlich wie eine Droge. Man braucht immer mehr für das gleiche Gefühl. Wer aufhört, wird unruhig und hat starkes Verlangen, ähnlich wie ein Entzug.</p></div>'+
+ '<div><b>Video 2 sagt:</b><p>Beim Menschen gibt es <b>keine eindeutigen Belege</b> für eine echte Zuckersucht. Es gibt auch <b>keine offizielle Diagnose</b> dafür. Starkes Verlangen nach Süßem gibt es aber wirklich.</p></div></div>'+
+ '<h3>Was die Rattenstudie zeigt</h3><p>Ratten mit <b>ständigem</b> Zugang zu Zuckerwasser zeigten kein Suchtverhalten. Ratten, die 12 Stunden <b>nichts</b> bekamen und danach 12 Stunden Futter und Zuckerwasser, zeigten dagegen drei typische Suchtzeichen:</p>'+
+ '<ul><li><b>Bingen</b>: große Mengen auf einmal essen</li><li><b>Craving</b>: starkes Verlangen</li><li><b>Entzug</b>: Unruhe, wenn es weggenommen wird</li></ul>'+
+ '<p>Das suchtähnliche Verhalten hing also eher mit dem <b>unregelmäßigen</b> Zugang zusammen als mit dem Zucker allein.</p>'+
+ box("vorsicht","Forschen wie ein Profi",'<p>Ergebnisse aus <b>Tierversuchen</b> lassen sich nicht einfach auf Menschen übertragen. Achte bei Aussagen immer darauf: An wem wurde das untersucht? Wie sicher ist das Ergebnis?</p>')+
+ box("merke","Merke",'<p>Ob man von „Sucht“ sprechen kann, ist <b>umstritten</b>. Sicher ist: Süßes aktiviert das Belohnungssystem, das Gehirn speichert es als etwas Positives ab, und wir greifen gern wieder zu.</p>');},
+ checks:[
+  {q:"Bei welchen Ratten trat in der Studie suchtähnliches Verhalten auf?",a:["Bei Ratten mit unregelmäßigem Zugang zu Zucker","Bei Ratten mit ständigem Zugang zu Zucker","Bei allen Ratten gleich","Bei Ratten ganz ohne Zucker"],r:0,x:"Nur die Ratten mit 12 Stunden Pause und danach freiem Zugang zeigten Bingen, Craving und Entzug."},
+  {q:"Was sagt Video 2 zur Zuckersucht beim Menschen?",a:["Es gibt keine eindeutigen Belege und keine offizielle Diagnose","Sie ist eindeutig bewiesen","Sie betrifft nur Kinder","Sie gibt es nur bei Schokolade"],r:0,x:"Beim Menschen ist eine echte Zuckersucht nicht eindeutig belegt. Das Thema ist in der Wissenschaft umstritten."}]},
+
+{t:"Zucker und Gehirn",kurz:"Verzuckerung, Entzündungen, Darm, Gedächtnis",
+ html:function(){return ''+
+ box("vorsicht","Vorab",'<p>In diesem Kapitel geht es um aktuelle <b>Forschung</b>. Vieles sind <b>Hinweise</b> und Zusammenhänge, oft aus Tierversuchen, und noch nicht endgültig bewiesen. Es geht um <b>dauerhaft sehr viel</b> Zucker, nicht um ein Stück Kuchen.</p>')+
+ '<h3>1. Verzuckern wie beim Grillen</h3><p>Beim Grillen wird Fleisch braun: Zucker und Eiweiß reagieren miteinander. Etwas Ähnliches kann langsam im Körper passieren, wenn lange viel Zucker im Blut ist. Eiweiße „verzuckern“, verändern ihre Form und arbeiten schlechter. Die Zellen geraten unter Stress und altern schneller. Bei der Verarbeitung von Zucker entsteht außerdem ein schädlicher Stoff namens <b>Methylglyoxal</b>. Fructose wirkt bei der Verzuckerung wie ein Brandbeschleuniger.</p>'+
+ '<h3>2. Ratten im Labyrinth</h3><p>Ratten bekamen drei Monate lang stark gezuckertes Futter. Danach waren im <b>Hippocampus</b>, dem Gedächtniszentrum des Gehirns, Zellen abgestorben. Die Ratten fanden ihr Futter im Labyrinth schlechter, obwohl sie den Weg vorher geübt hatten.</p>'+
+ '<h3>3. Entzündungen und Stimmung</h3><p>Wer eine starke Erkältung hat, zieht sich zurück, hat keine Lust und wenig Antrieb. Schuld ist die Entzündung im Körper. Forschende vermuten, dass auch eine leichte, <b>dauerhafte Entzündung</b> bei manchen Depressionen eine Rolle spielt. Laut Video war bei etwa 30 Prozent der untersuchten Menschen mit Depression ein leicht erhöhter Entzündungswert messbar. Viel Zucker gilt als ein möglicher Auslöser solcher Entzündungen, neben anderen Ursachen.</p>'+
+ '<h3>4. Der Darm redet mit</h3><p>Im Darm leben Billionen Bakterien. Vom Darm zum Gehirn führt eine Verbindung aus Hunderten Millionen Nervenzellen, die <b>Darm-Hirn-Achse</b>. Viel Zucker und Fett aus stark verarbeiteten Lebensmitteln können ungünstige Bakterien fördern. Das kann sich auch auf die Psyche auswirken.</p>'+
+ '<h3>5. Alzheimer</h3><p>Bei Alzheimer verlieren Menschen nach und nach ihr Gedächtnis. Im Gehirn verklumpen Eiweiße, und das Gehirn schrumpft. Forschende untersuchen, ob Verzuckerung, Entzündungen, Insulinresistenz und ungünstige Darmbakterien dazu beitragen. Diese Vorgänge können alle auch durch viel Zucker angestoßen werden.</p>'+
+ box("merke","Merke",'<p>Kurzfristig fühlt sich Zucker gut an. Dauerhaft sehr viel Zucker steht nach heutiger Forschung mit Schäden an Zellen, Entzündungen und Gedächtnisproblemen in Verbindung.</p>');},
+ checks:[
+  {q:"Welcher Teil des Gehirns ist besonders wichtig für das Gedächtnis?",a:["Der Hippocampus","Die Bauchspeicheldrüse","Das Kleinhirn allein","Der Sehnerv"],r:0,x:"Der Hippocampus ist ein Gedächtniszentrum. Bei den Zucker-Ratten starben dort Zellen ab."},
+  {q:"Womit vergleicht ein Video das „Verzuckern“ von Eiweißen im Körper?",a:["Mit dem Braunwerden von Fleisch beim Grillen","Mit dem Schmelzen von Eis","Mit dem Rosten von Eisen","Mit dem Gären von Teig"],r:0,x:"Beim Grillen reagieren Zucker und Eiweiß, das Fleisch wird braun. Ähnlich können Eiweiße im Körper langsam verzuckern."}]},
+
+{t:"Wie viel ist zu viel?",kurz:"Empfehlung, Würfelzucker, versteckter Zucker",
+ html:function(){return ''+
+ '<p>Die <b>WHO</b> empfiehlt: höchstens <b>10 Prozent</b> der täglichen Energie aus freiem Zucker, besser unter <b>5 Prozent</b>. Für Erwachsene sind das ungefähr <b>50 Gramm</b>, besser nur <b>25 Gramm</b> am Tag. Die Deutsche Gesellschaft für Ernährung nennt ähnliche Werte.</p>'+
+ '<div class="card bar3" style="background:var(--bg)"><h3>In Würfelzucker (1 Würfel ≈ 3 g)</h3>'+
+ '<div><b>Besser: 25 g ≈ 8 Würfel</b>'+cubes(8,1)+'</div>'+
+ '<div><b>Höchstens: 50 g ≈ 16 Würfel</b>'+cubes(16,1)+'</div>'+
+ '<div><b>Tatsächlich im Schnitt: rund 95 g ≈ 31 Würfel</b>'+cubes(31,1)+'</div>'+
+ '<p class="lead">Wir essen im Schnitt also fast doppelt so viel wie die Höchstgrenze.</p></div>'+
+ '<h3>Wo kommt der ganze Zucker her?</h3><p>Kaum jemand schüttet sich 95 Gramm Zucker in den Tee. Der meiste Zucker ist <b>versteckt</b>, in Fertigprodukten, wo man ihn nicht erwartet:</p>'+
+ '<p>Senf · Ketchup · Kartoffelsalat · Nudelsoße · Salatdressing · Rotkohl · Joghurt · Brot · Wurst · Fertiggerichte · Eingelegtes</p>'+
+ '<p>Laut Video 1 enthalten fast 80 Prozent der Fertigprodukte Zucker. Die Gründe: Zucker ist <b>billig</b>, macht Produkte <b>länger haltbar</b>, und süß <b>schmeckt</b> uns.</p>'+
+ '<h3>Zucker hat viele Namen</h3><p>Auf der Zutatenliste steht oft nicht „Zucker“. Diese Zutaten sind auch Zucker: <b>Dextrose, Glukosesirup, Glukose-Fruktose-Sirup, Maltodextrin, Weizensirup, Gerstenmalzextrakt, Fruchtsaftkonzentrat</b>.</p>'+
+ box("wusst","Honig ist auch Zucker",'<p>Honig, Agavendicksaft oder Datteln klingen gesünder, bestehen aber zum größten Teil auch aus Zucker.</p>')+
+ box("merke","Gut zu wissen",'<p>Zucker gilt rechtlich als normales <b>Lebensmittel</b>. Deshalb gibt es keine Höchstmengen wie bei Zusatzstoffen, und Hersteller dürfen ihn überall zusetzen.</p>');},
+ checks:[
+  {q:"Wie viel freien Zucker empfiehlt die WHO höchstens pro Tag (Erwachsene)?",a:["Etwa 50 g, besser 25 g","Etwa 150 g","Etwa 95 g","Gar keine Grenze"],r:0,x:"Höchstens 10 % der Energie, das sind etwa 50 g. Besser unter 5 %, also etwa 25 g."},
+  {q:"Welche Zutat ist ein versteckter Zucker?",a:["Maltodextrin","Zitronensäure","Speisesalz","Sonnenblumenöl"],r:0,x:"Maltodextrin ist ein Zucker aus Stärke. Zitronensäure, Salz und Öl sind kein Zucker."}]},
+
+{t:"Was kann man tun?",kurz:"Tipps für den Alltag und Ideen für die Politik",
+ html:function(){return ''+
+ box("merke","Ganz wichtig",'<p>Süßes ist <b>nicht verboten</b>. Ein Eis mit Freunden oder Kuchen am Geburtstag gehört zum Leben. Es geht darum, <b>bewusst</b> zu genießen und versteckten Zucker zu erkennen.</p>')+
+ '<h3>Tipps für dich</h3><ul><li><b>Durst?</b> Wasser oder ungesüßter Tee statt Limo und Saft.</li><li><b>Obst ganz essen</b> statt als Saft: Die Ballaststoffe bremsen den Zucker.</li><li><b>Zutatenliste checken</b>: Steht Zucker unter seinen vielen Namen weit vorn, steckt viel davon drin.</li><li><b>Bewusst naschen</b>: lieber hinsetzen und genießen als nebenbei aus der Tüte.</li><li><b>Zähne schützen</b>: nicht ständig zwischendurch Süßes, danach Wasser trinken.</li></ul>'+
+ '<h3>Ideen aus den Videos für die Politik</h3><ul><li>Zucker als <b>Zusatzstoff</b> kennzeichnen und <b>Höchstmengen</b> festlegen</li><li>Weniger zuckerreiche Produkte für kleine Kinder, weniger Werbung dafür</li><li>Manche fordern sogar Regeln wie bei Alkohol und Tabak</li></ul>'+
+ '<h3>Diskutiert in der Klasse</h3><p><b>Sollte Zucker strenger geregelt werden, zum Beispiel mit Warnhinweisen oder einer Zuckersteuer?</b></p>'+
+ '<div class="pro"><div><b>Dafür spricht</b><ul><li>Viele essen zu viel, oft ohne es zu merken.</li><li>Kinder werden besonders geschützt.</li><li>Hersteller würden weniger Zucker zusetzen.</li></ul></div><div><b>Dagegen spricht</b><ul><li>Jeder sollte selbst entscheiden dürfen.</li><li>Produkte könnten teurer werden.</li><li>Aufklärung wirkt vielleicht besser als Verbote.</li></ul></div></div>'+
+ box("wusst","Ein Ersatz? Allulose",'<p><b>Allulose</b> ist ein seltener Zucker, der auch in Feigen, Rosinen und Kiwis vorkommt. Laut Video schmeckt er süß, hat fast keine Kalorien und löst keinen Insulinanstieg aus. In den USA ist er erlaubt, in der EU wurde er zum Zeitpunkt des Videos noch geprüft.</p>');},
+ checks:[
+  {q:"Warum ist ein ganzer Apfel besser als Apfelsaft?",a:["Die Ballaststoffe im Apfel bremsen die Zuckeraufnahme","Apfelsaft enthält keinen Zucker","Der Apfel enthält mehr Zucker","Saft macht nicht satt, weil er kalt ist"],r:0,x:"Im ganzen Apfel bremsen Ballaststoffe, wie schnell der Zucker ins Blut kommt. Im Saft fehlen sie größtenteils."},
+  {q:"Was ist Allulose?",a:["Ein seltener Zucker, der zum Beispiel in Feigen und Kiwis vorkommt","Ein Hormon aus der Bauchspeicheldrüse","Ein anderer Name für Haushaltszucker","Ein Darmbakterium"],r:0,x:"Allulose ist ein seltener Zucker. Er wird als möglicher Zuckerersatz erforscht."}]}
+];
+
+/* ---------- Quiz-Fragen (zusätzlich zu den Kontrollfragen) ---------- */
+var EXTRA=[
+ {q:"Welche Pflanze wird weltweit in der größten Menge geerntet?",a:["Zuckerrohr","Weizen","Reis","Kartoffeln"],r:0,x:"Von Zuckerrohr werden jedes Jahr fast 2 Milliarden Tonnen geerntet."},
+ {q:"Glucose heißt auf Deutsch …",a:["Traubenzucker","Fruchtzucker","Milchzucker","Rohrzucker"],r:0,x:"Glucose ist Traubenzucker, Fructose ist Fruchtzucker."},
+ {q:"Welcher Stoff ist ein Vielfachzucker?",a:["Stärke","Glucose","Saccharose","Fructose"],r:0,x:"Stärke besteht aus langen Ketten vieler Glucose-Bausteine."},
+ {q:"Etwa wie viel Zucker essen Menschen in Deutschland im Schnitt pro Tag (laut Videos)?",a:["Rund 95 g","Rund 10 g","Rund 25 g","Rund 300 g"],r:0,x:"Im Schnitt sind es rund 95 g, also fast das Doppelte der Höchstempfehlung von 50 g."},
+ {q:"Wie viele Würfelzucker sind ungefähr 50 g Zucker?",a:["Etwa 16","Etwa 5","Etwa 50","Etwa 100"],r:0,x:"Ein Würfel hat etwa 3 g. 50 : 3 ≈ 16 Würfel."},
+ {q:"Warum setzt die Industrie gern Zucker zu?",a:["Er ist billig, macht haltbarer und schmeckt","Er ist gesetzlich vorgeschrieben","Er macht Produkte kalorienärmer","Er ersetzt Vitamine"],r:0,x:"Zucker ist ein billiger Rohstoff, verlängert die Haltbarkeit und verbessert den Geschmack."},
+ {q:"Warum fällt es bei Chips oder Schokolade schwer aufzuhören?",a:["Viel Zucker und Fett, aber wenig sättigendes Eiweiß","Weil sie so wenig Kalorien haben","Weil sie sehr viel Eiweiß enthalten","Weil sie salzig sind und Salz süchtig macht"],r:0,x:"Rund die Hälfte Zucker, ein Drittel Fett und wenig Eiweiß: Die Sättigungssignale wirken schlechter."},
+ {q:"Was zeigte die Pudding-Studie?",a:["Nach süßem, fettem Pudding reagierte das Belohnungssystem stärker auf Süßes","Pudding macht klüger","Leichter Pudding macht süchtig","Pudding hat keine Wirkung auf das Gehirn"],r:0,x:"Wer zwei Monate den süßen, fettreichen Pudding aß, dessen Belohnungssystem reagierte danach viel stärker auf einen süßen Milchshake."},
+ {q:"Was ist die Darm-Hirn-Achse?",a:["Eine Verbindung aus vielen Nervenzellen zwischen Darm und Gehirn","Ein Knochen im Rücken","Ein Muskel im Bauch","Ein Blutgefäß zur Leber"],r:0,x:"Über Hunderte Millionen Nervenzellen tauschen Darm und Gehirn ständig Informationen aus."},
+ {q:"Was passiert bei Diabetes Typ 2?",a:["Der Körper kann den Blutzucker nicht mehr gut regeln","Man kann keinen Zucker mehr schmecken","Die Zähne fallen aus","Der Darm nimmt keinen Zucker mehr auf"],r:0,x:"Bei Diabetes Typ 2 reicht das Insulin nicht mehr aus oder wirkt nicht mehr gut genug, der Blutzucker bleibt zu hoch."},
+ {q:"Welche Aussage über Diabetes Typ 2 stimmt?",a:["Auch Vererbung kann eine Rolle spielen","Er entsteht immer nur durch Süßigkeiten","Er ist ansteckend","Er betrifft nur alte Menschen"],r:0,x:"Viel Zucker erhöht das Risiko, aber auch Vererbung und Hormonstörungen spielen eine Rolle."},
+ {q:"Was ist bei Honig richtig?",a:["Er besteht größtenteils aus Zucker","Er enthält keinen Zucker","Er zählt nicht zum freien Zucker","Er ist zuckerfreier Süßstoff"],r:0,x:"Honig besteht größtenteils aus Zucker und zählt zum freien Zucker."},
+ {q:"Warum ist Saft freier Zucker, ein ganzer Apfel aber nicht?",a:["Beim Saft fehlen die Ballaststoffe, der Zucker geht schneller ins Blut","Saft enthält anderen Zucker als Äpfel","Äpfel enthalten keinen Zucker","Saft wird anders verdaut, weil er flüssig ist und deshalb kalorienfrei"],r:0,x:"Beim Pressen gehen die Ballaststoffe größtenteils verloren. Im Saft ist der Zucker darum frei."},
+ {q:"Wie entsteht der schädliche Stoff Methylglyoxal laut Video?",a:["Bei der Verarbeitung von Zucker im Körper","Beim Zähneputzen","Beim Grillen von Gemüse","Durch Darmbakterien aus Salz"],r:0,x:"Wenn der Körper Zucker zu Energie verarbeitet, kann Methylglyoxal entstehen. Es kann Zellen schädigen."},
+ {q:"Was bedeutet „Craving“?",a:["Ein starkes Verlangen","Große Mengen auf einmal essen","Ein Entzug","Ein Zuckerersatz"],r:0,x:"Craving heißt starkes Verlangen. Große Mengen auf einmal essen heißt Bingen."},
+ {q:"Warum muss man bei Tierversuchen vorsichtig sein?",a:["Die Ergebnisse lassen sich nicht einfach auf Menschen übertragen","Tiere essen keinen Zucker","Tierversuche sind immer falsch","Tiere haben kein Belohnungssystem"],r:0,x:"Tiere sind uns in manchem ähnlich, aber nicht gleich. Ergebnisse müssen auch beim Menschen geprüft werden."}
+];
+var MYTHS=[
+ {s:"Braunzucker ist viel gesünder als weißer Zucker.",ok:false,x:"Brauner Zucker ist ebenfalls fast nur Saccharose. Der Körper verarbeitet ihn praktisch genauso."},
+ {s:"Honig ist auch Zucker.",ok:true,x:"Honig besteht größtenteils aus Zucker und zählt zum freien Zucker."},
+ {s:"Der Zucker im ganzen Apfel zählt zum freien Zucker.",ok:false,x:"Zucker in ganzem Obst ist natürlich enthaltener Zucker. Erst Saft, Mus mit Zuckerzusatz oder Konzentrat zählt als frei."},
+ {s:"In Senf und Rotkohl aus dem Glas kann Zucker stecken.",ok:true,x:"Zucker steckt oft dort, wo man ihn nicht erwartet, zum Beispiel in Senf, Rotkohl, Soßen und Dressings."},
+ {s:"Zuckersucht beim Menschen ist eindeutig bewiesen.",ok:false,x:"Beim Menschen gibt es keine eindeutigen Belege und keine offizielle Diagnose. Das Thema ist umstritten."},
+ {s:"Für die Zähne zählt vor allem, wie oft man Süßes isst.",ok:true,x:"Jedes Mal bilden die Bakterien Säure. Häufiges Naschen schadet deshalb oft mehr als eine größere Menge auf einmal."},
+ {s:"Wer Diabetes Typ 2 hat, hat immer zu viele Süßigkeiten gegessen.",ok:false,x:"Auch Vererbung und Hormonstörungen spielen eine Rolle. Viel Zucker erhöht nur das Risiko."},
+ {s:"Wir brauchen keinen freien Zucker, um gesund zu leben.",ok:true,x:"Der Körper kann die nötige Energie auch aus Stärke, Obst und anderen Lebensmitteln gewinnen."},
+ {s:"„Fettarm“ auf der Packung bedeutet auch „wenig Zucker“.",ok:false,x:"Früher galten fettarme, aber stark gezuckerte Cornflakes sogar als gesundes Frühstück. Fettarm sagt nichts über den Zucker."},
+ {s:"Zucker gilt rechtlich als Lebensmittel, nicht als Zusatzstoff.",ok:true,x:"Darum gibt es keine gesetzlichen Höchstmengen, und Zucker darf überall zugesetzt werden."}
+];
+var DETECT=[["Dextrose",1],["Maltodextrin",1],["Glukose-Fruktose-Sirup",1],["Gerstenmalzextrakt",1],["Weizensirup",1],["Fruchtsaftkonzentrat",1],["Honig",1],["Agavendicksaft",1],["Saccharose",1],["Karamellsirup",1],
+ ["Speisesalz",0],["Zitronensäure",0],["Sonnenblumenöl",0],["Essig",0],["Hefe",0],["Pfeffer",0],["Vitamin C",0],["Wasser",0]];
+
+/* ---------- Ansichten ---------- */
+var main=document.getElementById("main");
+function readCount(){return K.filter(function(_,i){return S.read[i+1];}).length;}
+
+function start(){
+  var n=readCount(), h='<div class="wrap"><div class="hero"><h1>Zucker-Spezial</h1><p class="lead">Was macht Zucker mit unserem Körper und unserem Gehirn? Acht kurze Kapitel nach zwei Videos, dazu Quiz und Spiele.</p></div>'+
+  '<div class="card"><b>'+n+' von '+K.length+' Kapiteln gelesen</b><span class="meter"><i style="width:'+Math.round(n/K.length*100)+'%"></i></span></div><ul class="list">';
+  K.forEach(function(c,i){h+='<li><button class="kap'+(S.read[i+1]?' ok':'')+'" data-go="#/k/'+(i+1)+'"><span class="n">'+(S.read[i+1]?'✓':i+1)+'</span><span class="t"><b>'+esc(c.t)+'</b><small>'+esc(c.kurz)+'</small></span></button></li>';});
+  h+='</ul><div class="tiles">'+
+   '<button class="tile" data-go="#/quiz"><span class="e" aria-hidden="true">❓</span><b>Quiz</b><small>10 Fragen'+(S.best?' · Bestwert '+S.best+'/10':'')+'</small></button>'+
+   '<button class="tile" data-go="#/spiele"><span class="e" aria-hidden="true">🕵️</span><b>Spiele</b><small>Detektiv, Würfel, Mythos</small></button></div>'+
+   '<button class="btn ghost" data-go="#/quellen">Quellen und Hinweise</button></div>';
+  main.innerHTML=h;
+}
+
+function chapter(i){
+  var c=K[i-1]; if(!c)return start();
+  var h='<div class="wrap"><p class="lead">Kapitel '+i+' von '+K.length+'</p><h1>'+esc(c.t)+'</h1><div class="card">'+c.html()+'</div>'+
+   '<div class="card"><h2>Kontrollfragen</h2><div id="checks"></div></div>'+
+   '<div class="nav">'+(i>1?'<button class="btn ghost" data-go="#/k/'+(i-1)+'">Zurück</button>':'<span></span>')+
+   (i<K.length?'<button class="btn" data-go="#/k/'+(i+1)+'">Nächstes Kapitel</button>':'<button class="btn" data-go="#/quiz">Zum Quiz</button>')+'</div></div>';
+  main.innerHTML=h; main.scrollTop=0;
+  if(!S.read[i]){S.read[i]=1;save();addXp(10,"Kapitel gelesen");}
+  var box=document.getElementById("checks");
+  c.checks.forEach(function(q,j){mcq(box,q,function(good){var id=i+"-"+j;if(good&&!S.checks[id]){S.checks[id]=1;save();addXp(10);}});});
+}
+
+/* Eine Multiple-Choice-Frage einhängen; Antworten werden gemischt */
+function mcq(parent,q,done){
+  var d=document.createElement("div");d.className="q";
+  var order=shuffle(q.a.map(function(_,k){return k;}));
+  d.innerHTML='<b>'+esc(q.q)+'</b><div class="opts">'+order.map(function(k){return '<button class="opt" data-k="'+k+'">'+esc(q.a[k])+'</button>';}).join("")+'</div><div class="fbw"></div>';
+  parent.appendChild(d);
+  d.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){
+    var good=+b.dataset.k===q.r;
+    d.querySelectorAll(".opt").forEach(function(o){o.disabled=true;if(+o.dataset.k===q.r)o.classList.add("ok");});
+    if(!good)b.classList.add("no");
+    d.querySelector(".fbw").innerHTML='<div class="fb'+(good?'':' no')+'"><b>'+(good?'Richtig! ':'Nicht ganz. ')+'</b>'+esc(q.x)+'</div>';
+    done(good);
+  };});
+}
+
+/* ---------- Quiz ---------- */
+var QZ=null;
+function pool(){var p=EXTRA.slice();K.forEach(function(c){p=p.concat(c.checks);});return p;}
+function quiz(){
+  QZ={list:shuffle(pool()).slice(0,10),i:0,right:0};
+  quizStep();
+}
+function quizStep(){
+  if(QZ.i>=QZ.list.length)return quizEnd();
+  main.innerHTML='<div class="wrap"><p class="stand">Frage '+(QZ.i+1)+' von '+QZ.list.length+' · '+QZ.right+' richtig</p><span class="meter"><i style="width:'+QZ.i*10+'%"></i></span><div class="card" id="qbox"></div><button class="btn" id="next" hidden>Weiter</button></div>';
+  mcq(document.getElementById("qbox"),QZ.list[QZ.i],function(good){
+    if(good){QZ.right++;addXp(5);}
+    var n=document.getElementById("next");n.hidden=false;n.focus();n.onclick=function(){QZ.i++;quizStep();};
+  });
+}
+function quizEnd(){
+  var r=QZ.right, neu=r>S.best;
+  if(neu){S.best=r;save();}
+  if(r===10)addXp(20,"Bonus für 10 von 10");
+  main.innerHTML='<div class="wrap"><div class="card"><h2>'+r+' von 10 richtig</h2><p>'+(r>=9?'Stark! Du bist ein echter Zucker-Profi.':r>=6?'Gut gemacht! Schau dir die Kapitel zu den falschen Fragen noch mal an.':'Lies die Kapitel noch einmal und versuch es dann wieder.')+'</p>'+(neu?'<p class="lead">Neuer Bestwert!</p>':'')+'<div class="row"><button class="btn" id="again">Neues Quiz</button><button class="btn ghost" data-go="#/">Zur Übersicht</button></div></div></div>';
+  document.getElementById("again").onclick=quiz;
+}
+
+/* ---------- Spiele ---------- */
+function games(){
+  main.innerHTML='<div class="wrap"><h1>Spiele</h1><div class="list">'+
+   '<button class="kap" data-go="#/detektiv"><span class="n">🕵️</span><span class="t"><b>Zucker-Detektiv</b><small>Ist diese Zutat ein versteckter Zucker?'+(S.det?' · Bestwert '+S.det+'/'+DETECT.length:'')+'</small></span></button>'+
+   '<button class="kap" data-go="#/wuerfel"><span class="n">🧊</span><span class="t"><b>Würfel-Rechner</b><small>Gramm in Würfelzucker umrechnen</small></span></button>'+
+   '<button class="kap" data-go="#/mythos"><span class="n">⚖️</span><span class="t"><b>Mythos oder Fakt?</b><small>Stimmt das wirklich?'+(S.myth?' · Bestwert '+S.myth+'/'+MYTHS.length:'')+'</small></span></button></div></div>';
+}
+function twoChoice(title,items,label,yes,no,isYes,explain,onEnd){
+  var list=shuffle(items),i=0,right=0;
+  function step(){
+    if(i>=list.length){onEnd(right,list.length);return;}
+    var it=list[i];
+    main.innerHTML='<div class="wrap"><h1>'+title+'</h1><p class="stand">'+(i+1)+' von '+list.length+' · '+right+' richtig</p><div class="card"><p class="lead">'+label+'</p><div class="big">'+esc(it.text)+'</div><div class="row"><button class="btn" data-a="1" style="flex:1">'+yes+'</button><button class="btn ghost" data-a="0" style="flex:1">'+no+'</button></div><div id="fb"></div><button class="btn" id="next" hidden>Weiter</button></div></div>';
+    main.querySelectorAll("[data-a]").forEach(function(b){b.onclick=function(){
+      var good=(b.dataset.a==="1")===isYes(it);
+      main.querySelectorAll("[data-a]").forEach(function(x){x.disabled=true;});
+      if(good){right++;addXp(3);}
+      document.getElementById("fb").innerHTML='<div class="fb'+(good?'':' no')+'"><b>'+(good?'Richtig! ':'Falsch. ')+'</b>'+esc(explain(it))+'</div>';
+      var n=document.getElementById("next");n.hidden=false;n.focus();n.onclick=function(){i++;step();};
+    };});
+  }
+  step();
+}
+function detective(){
+  twoChoice("Zucker-Detektiv",DETECT.map(function(d){return {text:d[0],z:d[1]};}),"Ist diese Zutat ein Zucker?","Ja, Zucker","Kein Zucker",
+   function(it){return it.z===1;},
+   function(it){return it.z?it.text+" ist ein Zucker, auch wenn das Wort „Zucker“ nicht dasteht.":it.text+" ist kein Zucker.";},
+   function(r,n){if(r>S.det){S.det=r;save();}end("Zucker-Detektiv",r,n,"#/detektiv");});
+}
+function myths(){
+  twoChoice("Mythos oder Fakt?",MYTHS.map(function(m){return {text:m.s,ok:m.ok,x:m.x};}),"Stimmt diese Aussage?","Fakt","Mythos",
+   function(it){return it.ok;},function(it){return it.x;},
+   function(r,n){if(r>S.myth){S.myth=r;save();}end("Mythos oder Fakt?",r,n,"#/mythos");});
+}
+function end(t,r,n,again){
+  main.innerHTML='<div class="wrap"><div class="card"><h2>'+t+': '+r+' von '+n+'</h2><div class="row"><button class="btn" data-go="'+again+'#">Nochmal</button><button class="btn ghost" data-go="#/spiele">Andere Spiele</button></div></div></div>';
+}
+function wuerfel(){
+  var g=[6,9,12,15,18,21,24,27,30,33,36,39,42,45,48,51,54,57,60][Math.floor(Math.random()*19)], w=g/3;
+  var things=["Ein Getränk","Ein Schokoriegel","Ein Fruchtjoghurt","Eine Portion Müsli","Eine Tüte Fruchtgummi"];
+  var it=things[Math.floor(Math.random()*things.length)];
+  main.innerHTML='<div class="wrap"><h1>Würfel-Rechner</h1><div class="card"><p class="lead">1 Würfelzucker ≈ 3 g</p><div class="big">'+it+' enthält '+g+' g Zucker. Wie viele Würfel sind das?</div>'+
+   '<form class="row" id="wf"><input id="wa" inputmode="numeric" autocomplete="off" aria-label="Anzahl Würfel" placeholder="Anzahl" style="flex:1;min-width:120px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font:inherit;color:inherit"><button class="btn">Prüfen</button></form><div id="fb"></div></div>'+
+   '<button class="btn ghost" id="nw">Neue Aufgabe</button></div>';
+  document.getElementById("nw").onclick=wuerfel;
+  var done=false;
+  document.getElementById("wf").onsubmit=function(e){
+    e.preventDefault(); if(done)return;
+    var v=parseInt(document.getElementById("wa").value,10);
+    if(isNaN(v)){document.getElementById("fb").innerHTML='<div class="fb no">Bitte gib eine ganze Zahl ein.</div>';return;}
+    done=true; var good=v===w; if(good)addXp(5);
+    var share=Math.round(g/50*100);
+    document.getElementById("fb").innerHTML='<div class="fb'+(good?'':' no')+'"><b>'+(good?'Richtig! ':'Nicht ganz. ')+'</b>'+g+' g : 3 g = '+w+' Würfel. Das sind etwa '+share+' % der Höchstmenge von 50 g pro Tag.</div>'+cubes(w,1);
+  };
+}
+function sources(){
+  main.innerHTML='<div class="wrap"><h1>Quellen und Hinweise</h1>'+
+  '<div class="card"><h2>Grundlage</h2><p>Die Inhalte beruhen auf zwei Videos zum Thema Zucker und wurden für die Klasse 8.5 in eigenen Worten zusammengefasst:</p><ul><li><b>Video 1:</b> Dokumentation über Zucker und das Gehirn</li><li><b>Video 2:</b> Wissensvideo „Macht Zucker süchtig?“</li></ul></div>'+
+  '<div class="card"><h2>Gut zu wissen</h2><ul><li>Die beiden Videos sehen manches unterschiedlich, besonders die Frage nach einer „Zuckersucht“. Kapitel 5 stellt beide Sichtweisen vor.</li><li>Viele Ergebnisse in Kapitel 6 stammen aus Tierversuchen oder zeigen Zusammenhänge. Sie sind noch nicht endgültig für Menschen bewiesen.</li><li>Zahlen wie „95 g am Tag“ oder „80 % der Fertigprodukte“ stammen aus den Videos.</li><li>Ein Video bezeichnet Fructose versehentlich als Traubenzucker. Richtig ist: Glucose = Traubenzucker, Fructose = Fruchtzucker.</li></ul></div>'+
+  '<div class="card"><h2>Hilfe</h2><p>Wenn dich das Thema Essen belastet oder du dir Sorgen machst, sprich mit einer Vertrauensperson, zum Beispiel deinen Eltern, einer Lehrkraft oder der Schulsozialarbeit. Die <b>Nummer gegen Kummer</b> erreichst du kostenlos unter <b>116 111</b>.</p></div>'+
+  '<div class="card"><h2>Fortschritt</h2><p class="lead">Dein Fortschritt wird nur auf diesem Gerät gespeichert.</p><button class="btn ghost" id="reset">Fortschritt im Zucker-Spezial löschen</button></div></div>';
+  var b=document.getElementById("reset"),armed=false;
+  b.onclick=function(){if(!armed){armed=true;b.textContent="Wirklich löschen? Nochmal tippen";return;}S={xp:0,read:{},checks:{},best:0,det:0,myth:0};save();xpLabel();location.hash="#/";};
+}
+
+/* ---------- Navigation ---------- */
+main.addEventListener("click",function(e){var b=e.target.closest("[data-go]");if(!b)return;var to=b.dataset.go.replace(/#$/,"");if(location.hash===to)route();else location.hash=to;});
+function route(){
+  var h=location.hash.replace(/^#/,"")||"/", m=h.match(/^\/k\/(\d+)$/), nav="start";
+  if(m){chapter(+m[1]);nav="k";}
+  else if(h==="/quiz"){quiz();nav="quiz";}
+  else if(h==="/spiele"){games();nav="spiele";}
+  else if(h==="/detektiv"){detective();nav="spiele";}
+  else if(h==="/wuerfel"){wuerfel();nav="spiele";}
+  else if(h==="/mythos"){myths();nav="spiele";}
+  else if(h==="/quellen")sources();
+  else start();
+  document.querySelectorAll(".foot a").forEach(function(a){if(a.dataset.n===nav)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+  main.scrollTop=0;
+}
+window.addEventListener("hashchange",route);
+xpLabel(); route();
+})();
+</script>
+</body>
+</html>

@@ -67,36 +67,18 @@ page = cut(page, '<link rel="manifest"', "<style>",
            f'<link rel="icon" href="data:image/png;base64,{icon}">\n', "Kopfbereich")
 
 # 3. Apps aus der Datei statt aus Ordnern laden
-# Wird die Datei direkt vom Gerät geöffnet (file://), dürfen die eingebetteten Apps
-# nicht selbst speichern. Dann speichert die Startseite stellvertretend für sie:
-# die App bekommt beim Öffnen eine Kopie der Daten und meldet jede Änderung zurück.
-SHIM = ("<script>(function(){try{localStorage.getItem('x');return;}catch(e){}"
-        "var d=__SEED__,has=function(k){return Object.prototype.hasOwnProperty.call(d,k);},"
-        "tell=function(k,v){try{parent.postMessage({kl85:1,k:k,v:v},'*');}catch(e){}},"
-        "s={getItem:function(k){return has(k)?d[k]:null;},setItem:function(k,v){d[k]=String(v);tell(k,d[k]);},"
-        "removeItem:function(k){delete d[k];tell(k,null);},clear:function(){for(var k in d)s.removeItem(k);},"
-        "key:function(i){return Object.keys(d)[i]||null;}};"
-        "Object.defineProperty(s,'length',{get:function(){return Object.keys(d).length;}});"
-        "try{Object.defineProperty(window,'localStorage',{value:s,configurable:true});}catch(e){}})();</script>")
-loader = ("var BUNDLE=" + "{" + ",".join(f'"{k}":"{v}"' for k, v in bundle.items()) + "}, lastBlob=null;\n"
-          "var SHIM=" + repr(SHIM).replace("</", "<\\/") + ";\n"
-          "function srcOf(src){ /* App aus dieser Datei als eigene Seite bereitstellen */\n"
-          "  if(!BUNDLE[src])return src;\n"
+# Jede App wird als "srcdoc" direkt in den Rahmen geschrieben. So teilt sie den Speicher
+# der Startseite (Fortschritt und XP zählen mit), und ihre internen Links (#/...) funktionieren
+# auch dann, wenn die Datei heruntergeladen und vom Gerät geöffnet wird. Mit einer Blob-Adresse
+# blockiert der Browser in diesem Fall jeden Seitenwechsel innerhalb der App.
+loader = ("var BUNDLE=" + "{" + ",".join(f'"{k}":"{v}"' for k, v in bundle.items()) + "};\n"
+          "function htmlOf(src){ /* App aus dieser Datei auspacken */\n"
           "  var b=atob(BUNDLE[src]),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);\n"
-          "  var html=new TextDecoder().decode(u), seed={};\n"
-          "  try{for(var j=0;j<localStorage.length;j++){var k=localStorage.key(j);seed[k]=localStorage.getItem(k);}}catch(e){}\n"
-          "  html=html.replace(/<head>/i,'<head>'+SHIM.replace('__SEED__',JSON.stringify(seed).replace(/<\\//g,'<\\\\/')));\n"
-          "  if(lastBlob)URL.revokeObjectURL(lastBlob);\n"
-          "  return lastBlob=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));\n}\n"
-          "window.addEventListener('message',function(e){ /* Speicherwunsch einer eingebetteten App */\n"
-          "  var fr=main.querySelector('iframe'), m=e.data;\n"
-          "  if(!fr||e.source!==fr.contentWindow||!m||m.kl85!==1||typeof m.k!=='string')return;\n"
-          "  try{ if(m.v===null)localStorage.removeItem(m.k); else localStorage.setItem(m.k,String(m.v)); }catch(err){}\n"
-          "});\n")
+          "  return new TextDecoder().decode(u).replace(/<head>/i,'<head><base href=\"about:srcdoc\">');\n}\n")
 page = replace_once(page, "function available(src){",
                     loader + "function available(src){ if(BUNDLE[src])return Promise.resolve(true);", "available()")
-page = replace_once(page, """ext.href=t.src; ext.hidden=false; main.innerHTML='<iframe src="'+t.src+'\"""",
-                    """ext.hidden=true; main.innerHTML='<iframe src="'+srcOf(t.src)+'\"""", "iframe")
+page = replace_once(page, """ext.href=t.src; ext.hidden=false; main.innerHTML='<iframe src="'+t.src+'" title="'+esc(t.name)+'"></iframe>';""",
+                    """ext.hidden=true; var fr=document.createElement("iframe"); fr.title=t.name; main.innerHTML=""; if(BUNDLE[t.src])fr.srcdoc=htmlOf(t.src); else fr.src=t.src; main.appendChild(fr);""", "iframe")
 
 # 4. Kein Installieren und kein Offline-Speicher (gibt es auf der Plattform nicht)
 page = re.sub(r"\n\s*if\(!standalone\)h\+='<button class=\"btn ghost\" id=\"hinst\">[^\n]*", "", page)
@@ -116,7 +98,7 @@ page = cut(page, """'<div class="card"><h3>Als App auf den Startbildschirm</h3>'
            """<li>Immer dieselbe Datei im selben Browser öffnen, dann bleibt dein Fortschritt erhalten.</li></ol>"""
            """<p class="lead">Kommt eine neue Fassung, ersetze die alte Datei durch die neue an derselben Stelle.</p></div>'+\n"""
            """    '<div class="card"><h3>Quellen</h3><ul><li>NaWi „Der Weg der Nahrung“: neu formuliert nach der Materialsammlung """
-           """„Der Weg der Nahrung“ des Bundeszentrums für Ernährung (BZfE/BLE).</li><li>Englisch „Acting green“: Übungen zum Workbook, Seiten 18–21.</li></ul>"""
+           """„Der Weg der Nahrung“ des Bundeszentrums für Ernährung (BZfE/BLE).</li><li>Englisch „Acting green“: Übungen zum Workbook, Seiten 18–21.</li><li>Zucker-Spezial: in eigenen Worten nach zwei Videos zum Thema Zucker (Doku über Zucker und Gehirn; Wissensvideo „Macht Zucker süchtig?“).</li></ul>"""
            """<p class="lead">Nur für den Unterricht der Klasse 8.5, bitte nicht öffentlich weitergeben.</p></div>'+\n    """,
            "Info-Seite")
 page = replace_once(page, 'var b=document.getElementById("inst");\n  b.onclick', 'var b=document.getElementById("inst");\n  if(b)b.onclick', "Installieren-Knopf")

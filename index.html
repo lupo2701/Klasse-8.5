@@ -59,6 +59,9 @@ main.full{padding:0;overflow:hidden}
 .kz{font-family:var(--display);font-weight:800;font-size:1.3rem;color:#fff;background:var(--c);border-radius:10px;width:fit-content;min-width:48px;height:48px;padding:0 8px;display:grid;place-items:center}
 .fach b{font-family:var(--display);font-size:1.15rem;overflow-wrap:anywhere}
 .fach small{color:var(--muted)}
+.fach[data-special]{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;background:linear-gradient(120deg,var(--surface),color-mix(in srgb,var(--c) 12%,var(--surface)))}
+.fach[data-special]>span:nth-child(2){flex:1;min-width:150px}
+.fach[data-special] .meter,.fach[data-special]>small{flex-basis:100%}
 .fach.neu{border-style:dashed;border-bottom:1px dashed var(--line);justify-content:center;align-items:center;color:var(--muted);min-height:120px}
 .meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
 .meter i{display:block;height:100%;background:var(--c,var(--accent));border-radius:99px}
@@ -136,6 +139,8 @@ var COLORS=["blau","rot","gelb","gruen","violett","tuerkis"];
 /* Themen nach dem Rahmenlehrplan 1-10 Berlin/Brandenburg, Doppeljahrgangsstufe 7/8.
    Welche Themen genau in Klasse 8 liegen, legt das schulinterne Curriculum fest. */
 var FAECHER=[
+ {id:"spezial",name:"Zucker-Spezial",kz:"🍬",color:"rot",direct:"zucker",special:"Neu: Was macht Zucker mit Körper und Gehirn?",topics:[
+   {id:"zucker",name:"Zucker",kind:"app",src:"zucker/index.html",store:"zucker-spezial-v1"}]},
  {id:"mathe",name:"Mathe",kz:"Ma",color:"blau",topics:[
    {id:"terme",name:"Terme und Gleichungen",kind:"app",src:"mathe/index.html",store:"xquest-mathe8-v1",fallback:"trainer"},
    {id:"rational",name:"Rationale Zahlen"},
@@ -185,6 +190,7 @@ var STEPS=[50,150,300];
 var GIFTS={
   mathe:[["📐","Geodreieck"],["🧮","Rechenbrett"],["🏅","Mathe-Medaille"]],
   deutsch:[["✏️","Bleistift"],["📖","Lieblingsbuch"],["🪶","Goldene Feder"]],
+  spezial:[["🦷","Zahnbürste"],["💧","Wasserflasche"],["🧠","Gehirn-Orden"]],
   englisch:[["☕","Teetasse"],["📕","Wörterbuch"],["👑","Krone"]],
   nawi:[["🌱","Keimling"],["🪴","Topfpflanze"],["🔬","Mikroskop"]],
   _:[["⭐","Stern"],["🌟","Leuchtstern"],["🏆","Pokal"]]
@@ -265,7 +271,7 @@ function home(){
       var fx=fachXp(f), c=giftCount(f), nextAt=STEPS[c];
       extra='<span class="meter"><i style="width:'+(nextAt?Math.min(100,Math.round(fx/nextAt*100)):100)+'%"></i></span><small>'+fx+' XP · '+(nextAt?'Geschenk bei '+nextAt:'alle Geschenke')+'</small>';
     }
-    h+='<button class="fach" style="--c:var(--'+f.color+')" data-go="fach-'+f.id+'"><span class="kz">'+esc(f.kz)+'</span><span><b>'+esc(f.name)+'</b><br><small>'+n+(n===1?' Thema':' Themen')+'</small></span>'+extra+'</button>';
+    h+='<button class="fach" style="--c:var(--'+f.color+')" data-go="'+(f.direct?'thema-'+f.id+'-'+f.direct:'fach-'+f.id)+'"'+(f.special?' data-special="1"':'')+'><span class="kz">'+esc(f.kz)+'</span><span><b>'+esc(f.name)+'</b><br><small>'+(f.special?esc(f.special):n+(n===1?' Thema':' Themen'))+'</small></span>'+extra+'</button>';
   });
   h+='<button class="fach neu" id="neu">Fach hinzufügen</button></div>';
   h+='<form class="card" id="fform" hidden><h3>Neues Fach</h3><input class="field" id="fname" maxlength="30" placeholder="z. B. Geschichte" aria-label="Name des Fachs"><div class="swatches">';
@@ -342,7 +348,7 @@ function available(src){ /* gibt es die eingebundene App in diesem Ordner? */
   return avail[src];
 }
 function topic(f,t){
-  var to="fach-"+f.id, here=location.hash;
+  var to=f.direct?"":"fach-"+f.id, here=location.hash;
   if(t.kind==="app"){
     frame(t.name,to,true);
     main.innerHTML="";
