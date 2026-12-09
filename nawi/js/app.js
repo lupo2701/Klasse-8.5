@@ -404,6 +404,10 @@
         <details class="more"><summary>✅ Das kann ich schon <span class="chip">${goals.filter(Boolean).length}/${t.goals.length}</span></summary>
           <ul class="goals" style="margin-top:10px">${t.goals.map((g, i) => `<li><label><input type="checkbox" data-goal="${i}" ${goals[i] ? "checked" : ""}><span>${esc(g)}</span></label></li>`).join("")}</ul></details>
       </section>
+      ${t.extra ? `<section class="step">
+        <div class="step-h"><span class="step-n">5</span><h2>${esc(t.extra.title)}</h2><span class="chip">freiwillig</span></div>
+        <div class="card"><p>${esc(t.extra.text)}</p><button class="btn" data-open-extra="${esc(t.extra.target)}">${esc(t.extra.label)} →</button></div>
+      </section>` : ""}
       <div class="row" style="justify-content:space-between;margin-top:24px">
         ${prev ? `<a class="btn secondary" href="#/thema/${prev.id}">← ${esc(prev.short)}</a>` : "<span></span>"}
         ${next ? `<a class="btn" href="#/thema/${next.id}">Nächste Station: ${esc(next.short)} →</a>` : `<a class="btn" href="#/quiz/all">Abschlussquiz →</a>`}
@@ -1096,3 +1100,13 @@
   updateXPBar();
   render();
 })();
+
+/* Zusatz-App öffnen (z. B. Zucker-Spezial). In der Klassen-App wechselt die Startseite dorthin,
+   allein geöffnet führt der Link in den Nachbarordner. */
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-open-extra]");
+  if (!b) return;
+  const [hash, file] = b.dataset.openExtra.split("|");
+  try { if (window.parent !== window && window.parent.location.hash !== undefined) { window.parent.location.hash = hash; return; } } catch (err) {}
+  location.href = file;
+});

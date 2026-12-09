@@ -10,6 +10,12 @@ const SUGAR_NAMES = [], SUGAR_PRODUCTS = [];
     short: "Zucker",
     icon: "🍬",
     color: "#d0507e",
+    extra: {
+      title: "Zucker-Spezial",
+      text: "Noch mehr zu Zucker: Was passiert im Gehirn? Macht Zucker wirklich süchtig? Acht kurze Kapitel mit Quiz und Spielen wie dem Zucker-Detektiv.",
+      label: "Zum Zucker-Spezial",
+      target: "thema-nawi-zucker|../zucker/index.html"
+    },
     goals: [
       "Ich kann Einfach-, Zweifach- und Vielfachzucker unterscheiden und je ein Beispiel nennen.",
       "Ich kann erklären, was „freier Zucker“ ist und wie viel davon empfohlen wird.",

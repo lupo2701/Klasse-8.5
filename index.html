@@ -139,8 +139,6 @@ var COLORS=["blau","rot","gelb","gruen","violett","tuerkis"];
 /* Themen nach dem Rahmenlehrplan 1-10 Berlin/Brandenburg, Doppeljahrgangsstufe 7/8.
    Welche Themen genau in Klasse 8 liegen, legt das schulinterne Curriculum fest. */
 var FAECHER=[
- {id:"spezial",name:"Zucker-Spezial",kz:"🍬",color:"rot",direct:"zucker",special:"Neu: Was macht Zucker mit Körper und Gehirn?",topics:[
-   {id:"zucker",name:"Zucker",kind:"app",src:"zucker/index.html",store:"zucker-spezial-v1"}]},
  {id:"mathe",name:"Mathe",kz:"Ma",color:"blau",topics:[
    {id:"terme",name:"Terme und Gleichungen",kind:"app",src:"mathe/index.html",store:"xquest-mathe8-v1",fallback:"trainer"},
    {id:"rational",name:"Rationale Zahlen"},
@@ -176,6 +174,7 @@ var FAECHER=[
    {id:"vokabeln",name:"Vokabeln"}]},
  {id:"nawi",name:"NaWi",kz:"NW",color:"gruen",topics:[
    {id:"nahrung",name:"Der Weg der Nahrung",kind:"app",src:"nawi/index.html",store:"wdn-lernapp-v1"},
+   {id:"zucker",name:"Zucker-Spezial: Körper und Gehirn",kind:"app",src:"zucker/index.html",store:"zucker-spezial-v1"},
    {id:"atmung",name:"Atmung, Blut und Kreislauf"},
    {id:"zelle",name:"Zelle: kleinste lebendige Einheit"},
    {id:"lebensraum",name:"Lebensräume und ihre Bewohner"},
@@ -190,7 +189,6 @@ var STEPS=[50,150,300];
 var GIFTS={
   mathe:[["📐","Geodreieck"],["🧮","Rechenbrett"],["🏅","Mathe-Medaille"]],
   deutsch:[["✏️","Bleistift"],["📖","Lieblingsbuch"],["🪶","Goldene Feder"]],
-  spezial:[["🦷","Zahnbürste"],["💧","Wasserflasche"],["🧠","Gehirn-Orden"]],
   englisch:[["☕","Teetasse"],["📕","Wörterbuch"],["👑","Krone"]],
   nawi:[["🌱","Keimling"],["🪴","Topfpflanze"],["🔬","Mikroskop"]],
   _:[["⭐","Stern"],["🌟","Leuchtstern"],["🏆","Pokal"]]
