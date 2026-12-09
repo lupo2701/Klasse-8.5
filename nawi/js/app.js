@@ -248,6 +248,8 @@
     return `<div class="bodymap" id="bodymap"><div class="hint">👆 Tippe auf ein Organ</div>${bodySVG()}
       <div class="organ-info" id="organ-info"><p class="muted" style="margin:0">Die Nahrung wandert durch <b>Mund → Speiseröhre → Magen → Dünndarm → Dickdarm → Mastdarm</b>. Leber, Gallenblase und Bauchspeicheldrüse helfen mit ihren Säften.</p></div></div>`;
   }
+  const extraTopic = () => TOPICS.find((t) => t.extra);
+
   function home() {
     const nt = nextTopic();
     app.innerHTML = `
@@ -257,6 +259,7 @@
         ${levelCard()}
         <div class="bigbtns">
           <a class="bigbtn" href="#/thema/${nt.id}" style="--c:${nt.color}"><span class="bi" aria-hidden="true">📖</span><span><small>Weiterlernen</small><b>${nt.icon} ${esc(nt.title)}</b></span></a>
+          ${extraTopic() ? `<a class="bigbtn" href="#" data-open-extra="${esc(extraTopic().extra.target)}" style="--c:${extraTopic().color}"><span class="bi" aria-hidden="true">🍬</span><span><small>Extra</small><b>${esc(extraTopic().extra.title)}</b></span></a>` : ""}
           <a class="bigbtn" href="#/quiz/schnell" style="--c:#3d8bbd"><span class="bi" aria-hidden="true">❓</span><span><small>Schnell-Quiz</small><b>10 Fragen durchklicken</b></span></a>
         </div>
       </section>
@@ -380,6 +383,7 @@
         <h1>${esc(t.title)}</h1>
         <div class="progress" style="background:rgba(255,255,255,.3);max-width:320px"><i style="width:${topicProgress(t)}%;background:#fff"></i></div>
       </div>
+      ${t.extra ? `<a class="btn secondary" href="#" data-open-extra="${esc(t.extra.target)}" style="display:block;text-align:center;margin:12px 0">🍬 Noch mehr dazu: ${esc(t.extra.title)} →</a>` : ""}
       <section class="step">
         <div class="step-h"><span class="step-n">1</span><h2>Lesen</h2>
           <div class="level-toggle" role="group" aria-label="Schwierigkeit">
@@ -1106,6 +1110,7 @@
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-open-extra]");
   if (!b) return;
+  e.preventDefault();
   const [hash, file] = b.dataset.openExtra.split("|");
   try { if (window.parent !== window && window.parent.location.hash !== undefined) { window.parent.location.hash = hash; return; } } catch (err) {}
   location.href = file;
